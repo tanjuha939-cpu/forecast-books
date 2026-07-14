@@ -8,6 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Книжный прогноз">
   <meta name="description" content="Персональный прогноз оценки книг на основе истории чтения.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="icon" href="assets/icon-192.png">
   <style>
 :root{
   --bg:#f7f2e8;
@@ -45,7 +48,7 @@ p{line-height:1.42}
 .nav-item{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:14px}.nav-item span{font-size:22px;line-height:1}.nav-item small{font-size:11px}.nav-item.active{color:var(--green);background:var(--green-2);font-weight:700}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 .section{margin:0 0 20px}.section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.section-heading a,.link-button{color:var(--green);font-weight:700;font-size:13px;border:0;background:none;padding:4px}
-.hero{padding:18px;background:linear-gradient(145deg,#fffdf8,#eef4ec);border:1px solid var(--line);border-radius:22px;margin-bottom:16px}.hero h2{font-size:25px;margin-bottom:6px}.hero p{margin:0;color:var(--muted)}
+.hero{padding:18px;background:linear-gradient(145deg,#fffdf8,#eef4ec);border:1px solid var(--line);border-radius:22px;margin-bottom:16px}.hero h2{font-size:25px;margin-bottom:6px}.hero p{margin:0;color:var(--muted)}.hero-compact{padding:13px 15px}
 .demo-banner{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;margin-bottom:14px;background:#fff6df;border:1px solid #ead5a0;border-radius:15px;font-size:13px;color:#6f5521}.demo-banner strong{display:block;color:#4b3813;margin-bottom:2px}
 .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}.kpi{padding:14px}.kpi-label{color:var(--muted);font-size:12px}.kpi-value{font-size:28px;font-weight:800;line-height:1.1;margin:5px 0}.kpi-note{font-size:12px;color:var(--muted)}
 .quick-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.quick-action{min-height:86px;padding:14px;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text)}.quick-action strong{display:block;margin:8px 0 3px}.quick-action small{color:var(--muted)}
@@ -55,7 +58,7 @@ p{line-height:1.42}
 .empty{padding:28px;text-align:center;color:var(--muted)}
 .fab{position:fixed;right:max(18px,calc((100vw - 720px)/2 + 18px));bottom:calc(84px + var(--safe-bottom));z-index:25;width:56px;height:56px;border-radius:50%;border:0;background:var(--green);color:white;font-size:28px;box-shadow:0 12px 24px rgba(47,107,59,.3)}
 .modal-backdrop{position:fixed;inset:0;z-index:100;background:rgba(25,30,26,.38);display:flex;align-items:flex-end;justify-content:center}.modal{width:min(720px,100%);max-height:92dvh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:18px 16px calc(24px + var(--safe-bottom));box-shadow:0 -20px 50px rgba(0,0,0,.18)}.modal-header{position:sticky;top:-18px;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:18px 0 12px;background:var(--bg)}.modal-header h2{margin:0}.close{border:1px solid var(--line);background:var(--surface);width:38px;height:38px;border-radius:50%;font-size:20px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.field label{font-size:12px;color:var(--muted);font-weight:700}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--surface);padding:12px;border-radius:13px;color:var(--text)}.field textarea{min-height:95px;resize:vertical}.field.full-span{grid-column:1/-1}.hint{font-size:12px;color:var(--muted);margin-top:-4px}.check-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.check-pill{display:flex;gap:8px;align-items:center;padding:9px 10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:13px}.check-pill input{accent-color:var(--green)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.field>label{font-size:12px;color:var(--muted);font-weight:700}.field input:not([type="checkbox"]):not([type="radio"]),.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--surface);padding:12px;border-radius:13px;color:var(--text)}.field textarea{min-height:95px;resize:vertical}.field.full-span{grid-column:1/-1}.hint{font-size:12px;color:var(--muted);margin-top:-4px}.check-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.check-pill{display:flex;gap:9px;align-items:center;justify-content:flex-start;min-width:0;padding:10px 11px;background:var(--surface);border:1px solid var(--line);border-radius:12px;font-size:13px;line-height:1.3;color:var(--text);font-weight:600;text-align:left}.check-pill input[type="checkbox"],.check-pill input[type="radio"]{width:18px!important;height:18px;min-width:18px;flex:0 0 18px;margin:0;accent-color:var(--green)}
 .detail-head{display:grid;grid-template-columns:78px 1fr;gap:14px;margin-bottom:14px}.detail-cover{width:78px;height:112px;border-radius:12px;background:linear-gradient(145deg,#1f4530,#c99750);color:white;padding:8px;display:flex;align-items:flex-end;font-size:12px;font-weight:800}.score-panel{padding:16px;margin-bottom:12px}.big-score{font-size:32px;font-weight:900;color:var(--green);letter-spacing:-.04em}.score-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}.score-box{padding:11px;background:var(--surface-2);border-radius:13px}.score-box strong{display:block;font-size:18px}.score-box small{color:var(--muted)}.reason-list{margin:0;padding-left:20px}.reason-list li{margin:8px 0;line-height:1.4}.reason-list.good li::marker{color:var(--green)}.reason-list.risk li::marker{color:var(--red)}
 .profile-tabs{display:flex;gap:6px;overflow:auto;margin-bottom:14px}.profile-tabs button{border:0;background:transparent;padding:8px 10px;border-radius:10px;color:var(--muted);white-space:nowrap}.profile-tabs button.active{background:var(--green-2);color:var(--green);font-weight:750}.impact-row{display:grid;grid-template-columns:1fr auto;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.impact-value{font-weight:800}.impact-value.positive{color:var(--green)}.impact-value.negative{color:var(--red)}
 .progress-row{display:grid;grid-template-columns:120px 1fr 42px;align-items:center;gap:8px;margin:10px 0;font-size:12px}.bar{height:9px;background:var(--surface-2);border-radius:999px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--green);border-radius:999px}.bar.orange>i{background:var(--orange)}.bar.red>i{background:var(--red)}
@@ -65,6 +68,7 @@ p{line-height:1.42}
 .settings-list{display:flex;flex-direction:column;gap:9px}.settings-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px}.settings-item small{color:var(--muted);display:block;margin-top:3px}.settings-item button{white-space:nowrap}
 .muted{color:var(--muted)}.small{font-size:12px}.divider{height:1px;background:var(--line);margin:14px 0}.warning{padding:12px 14px;background:var(--orange-2);border:1px solid #e6bf82;border-radius:14px;color:#744b16}.success{padding:12px 14px;background:var(--green-2);border:1px solid #b8d4bd;border-radius:14px;color:#214e2b}
 @media (min-width:620px){.kpi-grid{grid-template-columns:repeat(4,1fr)}.quick-actions{grid-template-columns:repeat(4,1fr)}.modal{border-radius:24px;margin-bottom:18px}.modal-backdrop{align-items:center}.book-row{grid-template-columns:58px minmax(0,1fr) 110px}.cover{width:58px;height:84px}}
+@media (max-width:520px){.check-grid{grid-template-columns:1fr}.modal{padding-left:13px;padding-right:13px}.check-pill{padding:11px 12px}}
 @media (max-width:390px){h1{font-size:25px}.main-content{padding-left:12px;padding-right:12px}.book-row{grid-template-columns:48px minmax(0,1fr) auto;gap:9px}.cover{width:48px;height:70px}.forecast-score{font-size:16px}.form-grid,.filter-grid{grid-template-columns:1fr}.field.full-span{grid-column:auto}}
 
 </style>
@@ -168,8 +172,9 @@ window.STARTER_DATA = {
   'use strict';
 
   const STORAGE_KEY = 'bookPredictorStateV1';
-  const UI_KEY = 'bookPredictorUiV1';
-  const TODAY = new Date().toISOString().slice(0,10);
+  const UI_KEY = 'bookPredictorUiV2';
+  const APP_VERSION = '1.1';
+  const TODAY = localDateString(new Date());
   const POSITIVE_REASONS = ['Необычная идея','Сильная история','Интрига','Динамика','Неожиданные повороты','Персонажи','Эмоции','Атмосфера','Легко читается','Сильный финал','Практичность','Полезные мысли'];
   const NEGATIVE_REASONS = ['Затянуто','Предсказуемо','Идея не новая','Мало событий','Нелогичный сюжет','Раздражающие герои','Слабый финал','Тяжёлый язык','Много воды','Повторы','Неправдоподобно','Не вызвало эмоций'];
   const CHARACTERISTICS = ['Идея','Сюжет','Новизна','Динамика','Атмосфера','Персонажи','Эмоциональный эффект','Стиль и язык','Финал','Желание читать автора'];
@@ -218,7 +223,10 @@ window.STARTER_DATA = {
     state.hiddenIds ||= [];
     state.books.forEach((b,i) => {
       b.id ||= `b_${Date.now()}_${i}`;
-      b.addedAppDate ||= TODAY;
+      b.addedAppDate = parseDate(b.addedAppDate) || TODAY;
+      b.addedWantDate = parseDate(b.addedWantDate);
+      b.readDate = parseDate(b.readDate);
+      b.statusChangedDate = parseDate(b.statusChangedDate);
       b.format ||= 'text';
       b.source ||= 'Ручной ввод';
       b.forecastHistory ||= [];
@@ -256,7 +264,7 @@ window.STARTER_DATA = {
     const recent = [...want].sort((a,b)=>dateVal(b.addedWantDate)-dateVal(a.addedWantDate)).slice(0,4);
     els.content.innerHTML = `
       ${state.meta.isDemo ? `<div class="demo-banner"><span>ⓘ</span><div><strong>Демонстрационная выборка</strong>${escapeHtml(state.meta.sourceNote || '')} Импортируй полные Excel-файлы — записи будут добавлены после проверки дублей.</div></div>`:''}
-      <section class="hero"><h2>Доброе утро! 🌿</h2><p>Твой книжный профиль строится по фактическим оценкам и причинам впечатления.</p></section>
+      <section class="hero hero-compact"><p>Твой книжный профиль строится по фактическим оценкам и причинам впечатления.</p></section>
       <section class="kpi-grid">
         ${kpi('Хочу прочитать', want.length, 'книг')}
         ${kpi('Прочитано', read.length, 'книг')}
@@ -296,12 +304,20 @@ window.STARTER_DATA = {
     if(a==='add') openAddBook(); if(a==='import') openImport(); if(a==='refresh') refreshNow(); if(a==='backup') exportBackup();
   }
 
+  function defaultListFilter(status){
+    return {query:'',year:'',from:'',to:'',confidence:'',format:'',source:'',minRating:'',preset:'',sort:status==='want'?'added-desc':'read-desc',showFilters:false};
+  }
+
   function renderListPage(status){
     setHeader(status==='want'?'Хочу прочитать':'Прочитано');
-    const filter = ui[`${status}Filter`] || {query:'',year:'',from:'',to:'',confidence:'',format:'',source:'',minRating:'',sort:status==='want'?'added-desc':'read-desc',showFilters:false};
+    const filter = {...defaultListFilter(status), ...(ui[`${status}Filter`] || {})};
+    // Миграция старого технического значения фильтра «Без впечатлений».
+    if(filter.query==='__unmarked__'){ filter.query=''; filter.preset='unmarked'; }
     ui[`${status}Filter`] = filter;
-    const books = applyFilters(visibleBooks(status),filter,status);
-    const years = [...new Set(visibleBooks(status).map(b => getYear(status==='want'?b.addedWantDate:b.readDate)).filter(Boolean))].sort((a,b)=>b-a);
+    const allStatusBooks = visibleBooks(status);
+    const baseBooks = applyFilters(allStatusBooks,filter,status,true);
+    const books = applyFilters(allStatusBooks,filter,status,false);
+    const years = [...new Set(allStatusBooks.map(b => getYear(status==='want'?b.addedWantDate:b.readDate)).filter(Boolean))].sort((a,b)=>b-a);
     els.content.innerHTML = `
       <div class="toolbar">
         <div class="searchbox"><input id="listSearch" value="${escapeAttr(filter.query||'')}" placeholder="Поиск в списке"></div>
@@ -321,8 +337,8 @@ window.STARTER_DATA = {
         <div class="filter-actions"><button class="secondary" id="resetFilters">Сбросить</button><button class="primary" id="applyFilters">Применить</button></div>
       </section>
       <div class="segmented">
-        <button class="active">Все (${books.length})</button>
-        ${status==='want'?`<button data-preset="liked">Прогноз ≥ 3,5</button><button data-preset="low">Низкая уверенность</button>`:`<button data-preset="five">Оценка 5</button><button data-preset="unmarked">Без впечатлений</button>`}
+        <button data-preset="" class="${!filter.preset?'active':''}">Все (${baseBooks.length})</button>
+        ${status==='want'?`<button data-preset="liked" class="${filter.preset==='liked'?'active':''}">Прогноз ≥ 3,5</button><button data-preset="low" class="${filter.preset==='low'?'active':''}">Низкая уверенность</button>`:`<button data-preset="five" class="${filter.preset==='five'?'active':''}">Оценка 5</button><button data-preset="unmarked" class="${filter.preset==='unmarked'?'active':''}">Без впечатлений</button>`}
       </div>
       <div class="book-list">${books.map(bookRow).join('') || empty('По выбранным условиям книги не найдены')}</div>
       <button class="fab" id="fabAdd" aria-label="Добавить книгу">＋</button>`;
@@ -343,20 +359,31 @@ window.STARTER_DATA = {
     document.getElementById('listSearch').addEventListener('input',debounce(e=>{filter.query=e.target.value;saveUi();renderListPage(status)},250));
     document.getElementById('fabAdd').addEventListener('click',()=>openAddBook(status));
     document.getElementById('applyFilters')?.addEventListener('click',()=>{
-      filter.year=document.getElementById('yearFilter').value; filter.sort=document.getElementById('sortFilter').value; filter.from=document.getElementById('fromFilter').value; filter.to=document.getElementById('toFilter').value; filter.format=document.getElementById('formatFilter').value; filter.source=document.getElementById('sourceFilter').value; filter.minRating=document.getElementById('ratingFilter').value; if(status==='want') filter.confidence=document.getElementById('confidenceFilter').value; saveUi();renderListPage(status);
+      filter.year=document.getElementById('yearFilter').value;
+      filter.sort=document.getElementById('sortFilter').value;
+      filter.from=document.getElementById('fromFilter').value;
+      filter.to=document.getElementById('toFilter').value;
+      filter.format=document.getElementById('formatFilter').value;
+      filter.source=document.getElementById('sourceFilter').value;
+      filter.minRating=document.getElementById('ratingFilter').value;
+      if(status==='want') filter.confidence=document.getElementById('confidenceFilter').value;
+      saveUi();renderListPage(status);
     });
-    document.getElementById('resetFilters')?.addEventListener('click',()=>{ui[`${status}Filter`]={query:'',year:'',from:'',to:'',confidence:'',format:'',source:'',minRating:'',sort:status==='want'?'added-desc':'read-desc',showFilters:true};saveUi();renderListPage(status)});
+    document.getElementById('resetFilters')?.addEventListener('click',()=>{
+      ui[`${status}Filter`]={...defaultListFilter(status),showFilters:true};
+      saveUi();renderListPage(status);
+    });
     els.content.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{
-      const p=btn.dataset.preset;
-      if(p==='liked') filter.minRating='3.5'; if(p==='low') filter.confidence='Низкая'; if(p==='five') filter.minRating='5'; if(p==='unmarked') filter.query='__unmarked__'; saveUi(); renderListPage(status);
+      const p=btn.dataset.preset || '';
+      filter.preset = p && filter.preset===p ? '' : p;
+      saveUi();renderListPage(status);
     }));
   }
 
-  function applyFilters(books,f,status){
+  function applyFilters(books,f,status,ignorePreset=false){
     let out=[...books];
     const q=(f.query||'').toLowerCase().trim();
-    if(q==='__unmarked__') out=out.filter(b=>!b.impressions);
-    else if(q) out=out.filter(b=>`${b.title} ${b.author} ${b.category||''} ${b.series||''}`.toLowerCase().includes(q));
+    if(q) out=out.filter(b=>`${b.title} ${b.author} ${b.category||''} ${b.series||''}`.toLowerCase().includes(q));
     const dateField=status==='want'?'addedWantDate':'readDate';
     if(f.year==='unknown') out=out.filter(b=>!b[dateField]);
     else if(f.year) out=out.filter(b=>String(getYear(b[dateField]))===String(f.year));
@@ -366,9 +393,16 @@ window.STARTER_DATA = {
     if(f.source) out=out.filter(b=>b.source===f.source);
     if(f.confidence) out=out.filter(b=>b.forecast?.confidence===f.confidence);
     if(f.minRating) out=out.filter(b=>(status==='want'?b.forecast?.score:b.myRating)>=Number(f.minRating));
+    if(!ignorePreset){
+      if(f.preset==='liked') out=out.filter(b=>(b.forecast?.score??0)>=3.5);
+      if(f.preset==='low') out=out.filter(b=>b.forecast?.confidence==='Низкая');
+      if(f.preset==='five') out=out.filter(b=>Number(b.myRating)===5);
+      if(f.preset==='unmarked') out=out.filter(b=>!b.impressions);
+    }
     out.sort(sorter(f.sort,status));
     return out;
   }
+
   function sorter(sort,status){
     const byDate=(field,desc=true)=>(a,b)=>(dateVal(a[field])-dateVal(b[field]))*(desc?-1:1);
     const map={
@@ -627,7 +661,7 @@ window.STARTER_DATA = {
       <div class="settings-item"><div><strong>Импорт данных</strong><small>Excel, ссылка, скриншот или JSON</small></div><button class="secondary" id="settingsImport">Открыть</button></div>
       <div class="settings-item"><div><strong>Скрытые книги</strong><small>${state.hiddenIds.length} записей</small></div><button class="secondary" id="settingsHidden">Показать</button></div>
       <div class="settings-item"><div><strong>Демо-данные</strong><small>Вернуть стартовую выборку</small></div><button class="danger" id="settingsReset">Сбросить</button></div>
-    </div><div class="divider"></div><p class="muted small">Данные хранятся в браузере. Регулярно создавай резервную копию и сохраняй её в iCloud Drive или «Файлы».</p>`, 'Настройки');
+    </div><div class="divider"></div><p class="muted small">Версия ${APP_VERSION}. Данные хранятся в браузере. Регулярно создавай резервную копию и сохраняй её в iCloud Drive или «Файлы».</p>`, 'Настройки');
     document.getElementById('settingsRefresh').onclick=()=>{closeModal();refreshNow()};document.getElementById('settingsBackup').onclick=exportBackup;document.getElementById('settingsImport').onclick=openImport;document.getElementById('settingsHidden').onclick=openHidden;document.getElementById('settingsReset').onclick=()=>{if(confirm('Удалить текущие данные и вернуть демонстрационную выборку?')){localStorage.removeItem(STORAGE_KEY);location.reload()}};
   }
   function openHidden(){const books=state.books.filter(b=>state.hiddenIds.includes(b.id));openModal(`<div class="book-list">${books.map(b=>`<div class="settings-item"><div><strong>${escapeHtml(b.title)}</strong><small>${escapeHtml(b.author)}</small></div><button class="secondary" data-restore="${b.id}">Вернуть</button></div>`).join('')||empty('Скрытых книг нет')}</div>`,'Скрытые книги');document.querySelectorAll('[data-restore]').forEach(x=>x.onclick=()=>{state.hiddenIds=state.hiddenIds.filter(id=>id!==x.dataset.restore);save();openHidden();render()})}
@@ -644,12 +678,52 @@ window.STARTER_DATA = {
   function findRatingSource(b){return [b.livelibRating,b.yandexRating].filter(Number.isFinite)}
   function confidenceRank(c){return c==='Высокая'?3:c==='Средняя'?2:1}
   function confidenceClass(c){return c==='Высокая'?'good':c==='Средняя'?'medium':'risk'}
-  function numOrNull(v){const n=Number(v);return v!==''&&Number.isFinite(n)?n:null}
-  function dateVal(v){if(!v)return 0;const d=new Date(v);return Number.isNaN(d.getTime())?0:d.getTime()}
-  function getYear(v){return v?new Date(v).getFullYear():null}
-  function formatDate(v){if(!v)return'';const d=new Date(v);return Number.isNaN(d.getTime())?String(v):new Intl.DateTimeFormat('ru-RU').format(d)}
-  function formatDateTime(v){return new Intl.DateTimeFormat('ru-RU',{dateStyle:'short',timeStyle:'short'}).format(new Date(v))}
-  function parseDate(v){if(!v)return null;if(v instanceof Date&&!Number.isNaN(v))return v.toISOString().slice(0,10);const s=String(v).trim();if(/^\d{4}-\d{2}-\d{2}/.test(s))return s.slice(0,10);const months={январь:1,февраль:2,март:3,апрель:4,май:5,июнь:6,июль:7,август:8,сентябрь:9,октябрь:10,ноябрь:11,декабрь:12};const m=s.toLowerCase().match(/(январ\w*|феврал\w*|март\w*|апрел\w*|ма[йя]|июн\w*|июл\w*|август\w*|сентябр\w*|октябр\w*|ноябр\w*|декабр\w*)\s+(\d{4})/);if(m){const key=Object.keys(months).find(k=>m[1].startsWith(k.slice(0,4)));return `${m[2]}-${String(months[key]||1).padStart(2,'0')}-01`}const d=new Date(s);return Number.isNaN(d)?null:d.toISOString().slice(0,10)}
+  function numOrNull(v){if(v===null||v===undefined||v==='')return null;const n=Number(String(v).trim().replace(',','.'));return Number.isFinite(n)?n:null}
+  function localDateString(d){
+    if(!(d instanceof Date) || Number.isNaN(d.getTime())) return null;
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function dateVal(v){const iso=parseDate(v);if(!iso)return 0;const d=new Date(`${iso}T00:00:00`);return Number.isNaN(d.getTime())?0:d.getTime()}
+  function getYear(v){const iso=parseDate(v);return iso?Number(iso.slice(0,4)):null}
+  function formatDate(v){const iso=parseDate(v);if(!iso)return v?String(v):'';const [y,m,d]=iso.split('-').map(Number);return new Intl.DateTimeFormat('ru-RU').format(new Date(y,m-1,d))}
+  function formatDateTime(v){const d=new Date(v);return Number.isNaN(d.getTime())?'нет данных':new Intl.DateTimeFormat('ru-RU',{dateStyle:'short',timeStyle:'short'}).format(d)}
+  function parseDate(v){
+    if(v===null||v===undefined||v==='') return null;
+    if(v instanceof Date) return localDateString(v);
+    if(typeof v==='number' && Number.isFinite(v)){
+      // Excel хранит даты как число дней с конца 1899 года.
+      if(v>=1900 && v<=2100 && Number.isInteger(v)) return `${v}-01-01`;
+      if(v>0 && v<100000){
+        const parsed=window.XLSX?.SSF?.parse_date_code?.(v);
+        if(parsed?.y&&parsed?.m&&parsed?.d) return `${parsed.y}-${String(parsed.m).padStart(2,'0')}-${String(parsed.d).padStart(2,'0')}`;
+        const utc=new Date(Date.UTC(1899,11,30)+Math.round(v)*86400000);
+        if(!Number.isNaN(utc.getTime())) return `${utc.getUTCFullYear()}-${String(utc.getUTCMonth()+1).padStart(2,'0')}-${String(utc.getUTCDate()).padStart(2,'0')}`;
+      }
+      return null;
+    }
+    const s=String(v).trim();
+    if(!s || /^(invalid date|nan|null|undefined)$/i.test(s)) return null;
+    let m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T\s].*)?$/);
+    if(m) return validIso(Number(m[1]),Number(m[2]),Number(m[3]));
+    m=s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/);
+    if(m){
+      const a=Number(m[1]),b=Number(m[2]),y=Number(m[3]);
+      return b>12&&a<=12 ? validIso(y,a,b) : validIso(y,b,a);
+    }
+    m=s.match(/^(\d{1,2})[./-](\d{4})$/);
+    if(m) return validIso(Number(m[2]),Number(m[1]),1);
+    if(/^\d{4}$/.test(s)) return validIso(Number(s),1,1);
+    const monthStems={январ:1,феврал:2,март:3,апрел:4,май:5,мая:5,июн:6,июл:7,август:8,сентябр:9,октябр:10,ноябр:11,декабр:12};
+    m=s.toLowerCase().match(/(?:(\d{1,2})\s+)?(январ[а-яё]*|феврал[а-яё]*|март[а-яё]*|апрел[а-яё]*|ма[йя]|июн[а-яё]*|июл[а-яё]*|август[а-яё]*|сентябр[а-яё]*|октябр[а-яё]*|ноябр[а-яё]*|декабр[а-яё]*)\s+(\d{4})/);
+    if(m){const stem=Object.keys(monthStems).find(k=>m[2].startsWith(k));return validIso(Number(m[3]),monthStems[stem]||1,Number(m[1]||1));}
+    const d=new Date(s);
+    return Number.isNaN(d.getTime())?null:localDateString(d);
+  }
+  function validIso(y,m,d){
+    if(!Number.isInteger(y)||!Number.isInteger(m)||!Number.isInteger(d)||y<1000||m<1||m>12||d<1||d>31)return null;
+    const x=new Date(y,m-1,d);
+    return x.getFullYear()===y&&x.getMonth()===m-1&&x.getDate()===d?localDateString(x):null;
+  }
   function formatScore(v){return Number(v).toFixed(Number(v)%1===0?1:1).replace('.',',')}
   function round1(v){return Math.round(v*10)/10}function roundHalf(v){return Math.round(v*2)/2}function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
   function average(a){return a.length?a.reduce((s,x)=>s+Number(x||0),0)/a.length:0}function weightedAverage(a){const w=a.reduce((s,x)=>s+(x.w||0),0);return w?a.reduce((s,x)=>s+x.v*x.w,0)/w:0}function pct(a,b){return b?Math.round(a/b*100):0}
