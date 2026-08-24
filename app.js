@@ -3,7 +3,7 @@
 
   const STORAGE_KEY = 'bookPredictorStateV1';
   const UI_KEY = 'bookPredictorUiV2';
-  const APP_VERSION = '1.1';
+  const APP_VERSION = '1.3';
   const TODAY = localDateString(new Date());
   const POSITIVE_REASONS = ['Необычная идея','Сильная история','Интрига','Динамика','Неожиданные повороты','Персонажи','Эмоции','Атмосфера','Легко читается','Сильный финал','Практичность','Полезные мысли'];
   const NEGATIVE_REASONS = ['Затянуто','Предсказуемо','Идея не новая','Мало событий','Нелогичный сюжет','Раздражающие герои','Слабый финал','Тяжёлый язык','Много воды','Повторы','Неправдоподобно','Не вызвало эмоций'];
@@ -59,6 +59,8 @@
       b.statusChangedDate = parseDate(b.statusChangedDate);
       b.format ||= 'text';
       b.source ||= 'Ручной ввод';
+      b.coverData ||= '';
+      b.coverUrl ||= '';
       b.forecastHistory ||= [];
     });
     recalculateAll(false);
@@ -250,7 +252,7 @@
     const score = b.status==='want' ? b.forecast?.score : b.myRating;
     const conf = b.forecast?.confidence;
     return `<article class="book-row card" data-book-id="${b.id}">
-      <div class="cover">${escapeHtml(shortTitle(b.title))}</div>
+      ${coverMarkup(b,'cover')}
       <div><div class="book-title">${escapeHtml(b.title)}</div><div class="book-author">${escapeHtml(b.author||'Автор не указан')}</div>
         <div class="meta"><span>${escapeHtml(b.category||'Жанр не указан')}</span><span class="tag">${b.format==='audio'?'Аудио':'Текст'}</span>${date?`<span>${b.status==='want'?'Добавлена':'Прочитана'}: ${formatDate(date)}</span>`:'<span>Дата неизвестна</span>'}${b.needsReview?'<span class="tag risk">Проверить</span>':''}</div></div>
       <div class="forecast-chip"><div class="forecast-score">${score!=null?formatScore(score):'—'}</div><div class="forecast-caption">${b.status==='want'?'прогноз': 'твоя оценка'}</div>${conf?`<span class="tag ${confidenceClass(conf)}">${conf}</span>`:''}</div>
@@ -266,7 +268,7 @@
   function openForecastDetail(b){
     const f=b.forecast||calculateForecast(b);
     openModal(`
-      <div class="detail-head"><div class="detail-cover">${escapeHtml(shortTitle(b.title))}</div><div><h2>${escapeHtml(b.title)}</h2><p class="muted" style="margin:4px 0">${escapeHtml(b.author||'')}</p><div class="meta"><span>${escapeHtml(b.category||'')}</span><span class="tag">${b.format==='audio'?'Аудио':'Текст'}</span></div></div></div>
+      <div class="detail-head">${coverMarkup(b,'detail-cover')}<div><h2>${escapeHtml(b.title)}</h2><p class="muted" style="margin:4px 0">${escapeHtml(b.author||'')}</p><div class="meta"><span>${escapeHtml(b.category||'')}</span><span class="tag">${b.format==='audio'?'Аудио':'Текст'}</span></div></div></div>
       <section class="score-panel card"><div class="muted small">Персональный прогноз</div><div class="big-score">${formatScore(f.score)} / 5,0</div><p>Ожидаемая фактическая оценка: <strong>от ${formatScore(f.low)} до ${formatScore(f.high)}</strong></p><div class="score-grid"><div class="score-box"><strong>${f.probability}%</strong><small>вероятность, что понравится</small></div><div class="score-box"><strong>${f.confidence}</strong><small>уверенность прогноза</small></div></div></section>
       <section class="card" style="padding:15px;margin-bottom:12px"><h3>Почему может понравиться</h3><ul class="reason-list good">${f.positive.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></section>
       <section class="card" style="padding:15px;margin-bottom:12px"><h3>Что может не понравиться</h3><ul class="reason-list risk">${f.risks.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></section>
@@ -281,14 +283,30 @@
   }
   function openReadDetail(b){
     openModal(`
-      <div class="detail-head"><div class="detail-cover">${escapeHtml(shortTitle(b.title))}</div><div><h2>${escapeHtml(b.title)}</h2><p class="muted" style="margin:4px 0">${escapeHtml(b.author||'')}</p><div class="meta"><span>${escapeHtml(b.category||'')}</span><span class="tag">${b.format==='audio'?'Аудио':'Текст'}</span></div></div></div>
+      <div class="detail-head">${coverMarkup(b,'detail-cover')}<div><h2>${escapeHtml(b.title)}</h2><p class="muted" style="margin:4px 0">${escapeHtml(b.author||'')}</p><div class="meta"><span>${escapeHtml(b.category||'')}</span><span class="tag">${b.format==='audio'?'Аудио':'Текст'}</span></div></div></div>
       <section class="score-panel card"><div class="muted small">Твоя оценка</div><div class="big-score">${formatScore(b.myRating||0)} / 5,0</div><p>LiveLib: <strong>${b.livelibRating?formatScore(b.livelibRating):'—'}</strong> &nbsp; Яндекс Книги: <strong>${b.yandexRating?formatScore(b.yandexRating):'—'}</strong></p><p class="muted small">Прочитана: ${b.readDate?formatDate(b.readDate):'дата неизвестна'}</p></section>
-      <section class="card" style="padding:15px;margin-bottom:12px"><h3>Общее впечатление</h3><p>${escapeHtml(b.impressions?.overall||'Ещё не заполнено')}</p>${b.impressions?.comment?`<p class="muted">${escapeHtml(b.impressions.comment)}</p>`:''}</section>
-      ${b.format==='audio'?`<section class="card" style="padding:15px;margin-bottom:12px"><h3>Чтец</h3><p>Оценка: <strong>${b.narratorRating?formatScore(b.narratorRating):'не указана'}</strong></p></section>`:''}
+      ${renderImpressionsDetail(b)}
+      ${b.format==='audio'?`<section class="card narrator-card"><h3>Чтец</h3><p>Оценка: <strong>${b.narratorRating?formatScore(b.narratorRating):'не указана'}</strong></p>${b.narratorComment?`<p class="muted">${escapeHtml(b.narratorComment)}</p>`:''}</section>`:''}
       ${b.poorMemory?'<div class="warning">Отмечено: содержание плохо помнится. Эта книга слабее влияет на прогноз.</div>':''}
       <div class="button-row" style="margin-top:14px"><button class="primary" data-modal-action="impressions">${b.impressions?'Изменить впечатления':'Заполнить впечатления'}</button><button class="secondary" data-modal-action="edit">Редактировать</button></div>
       <div class="button-row" style="margin-top:8px"><button class="secondary" data-modal-action="remove">Удалить / скрыть</button></div>`, b.title);
     bindModalAction('impressions',()=>openImpressions(b,false)); bindModalAction('edit',()=>openAddBook('read',b)); bindModalAction('remove',()=>openRemoveBook(b));
+  }
+
+  function renderImpressionsDetail(b){
+    const imp=b.impressions;
+    if(!imp) return `<section class="card impressions-card"><h3>Мои впечатления</h3><p class="muted">Ещё не заполнено</p></section>`;
+    const positive=(imp.positive||[]).filter(Boolean);
+    const negative=(imp.negative||[]).filter(Boolean);
+    const characteristics=Object.entries(imp.characteristics||{}).filter(([,value])=>value);
+    return `<section class="card impressions-card">
+      <div class="impressions-title"><div><span class="muted small">Общее впечатление</span><h3>${escapeHtml(imp.overall||'Не указано')}</h3></div></div>
+      ${positive.length?`<div class="impression-block"><div class="impression-label">Что понравилось</div><div class="impression-tags">${positive.map(x=>`<span class="impression-tag good">${escapeHtml(x)}</span>`).join('')}</div></div>`:''}
+      ${negative.length?`<div class="impression-block"><div class="impression-label">Что не понравилось</div><div class="impression-tags">${negative.map(x=>`<span class="impression-tag risk">${escapeHtml(x)}</span>`).join('')}</div></div>`:''}
+      ${characteristics.length?`<div class="impression-block"><div class="impression-label">Характеристики</div><div class="characteristic-list">${characteristics.map(([name,value])=>`<div class="characteristic-row"><span>${escapeHtml(name)}</span><strong>${escapeHtml(value)}</strong></div>`).join('')}</div></div>`:''}
+      ${imp.expectation?`<div class="impression-line"><span>Ожидания</span><strong>${escapeHtml(imp.expectation)}</strong></div>`:''}
+      ${imp.comment?`<div class="impression-block"><div class="impression-label">Комментарий</div><p class="impression-comment">${escapeHtml(imp.comment)}</p></div>`:''}
+    </section>`;
   }
 
   function openForecastFeedback(b){
@@ -334,9 +352,12 @@
 
   function openAddBook(defaultStatus='want',editBook=null){
     const b=editBook||{};
+    let pendingCoverData=b.coverData||'';
+    let pendingCoverUrl=b.coverUrl||'';
     openModal(`<div class="form-grid">
       <div class="field full-span"><label>Название *</label><input id="bookTitle" value="${escapeAttr(b.title||'')}"></div>
       <div class="field full-span"><label>Автор *</label><input id="bookAuthor" value="${escapeAttr(b.author||'')}"></div>
+      <div class="field full-span"><label>Обложка</label><div class="cover-editor"><div id="coverPreviewWrap">${coverMarkup({title:b.title||'Новая книга',coverData:pendingCoverData,coverUrl:pendingCoverUrl},'detail-cover')}</div><div class="cover-editor-actions"><input type="file" id="bookCoverFile" accept="image/*"><input id="bookCoverUrl" placeholder="или вставь ссылку на изображение" value="${escapeAttr(pendingCoverUrl)}"><div class="button-row" style="margin-top:8px"><button type="button" class="secondary" id="applyCoverUrl">Использовать ссылку</button><button type="button" class="secondary" id="clearCover">Удалить обложку</button></div><p class="muted small">Если загрузить изображение с устройства, оно будет встроено в книгу и сохранится в резервной копии.</p></div></div></div>
       <div class="field"><label>Список</label><select id="bookStatus"><option value="want" ${(b.status||defaultStatus)==='want'?'selected':''}>Хочу прочитать</option><option value="read" ${(b.status||defaultStatus)==='read'?'selected':''}>Прочитано</option></select></div>
       <div class="field"><label>Формат</label><select id="bookFormat"><option value="text" ${(b.format||'text')==='text'?'selected':''}>Текст</option><option value="audio" ${b.format==='audio'?'selected':''}>Аудио</option></select></div>
       <div class="field"><label>LiveLib</label><input type="number" min="1" max="5" step="0.01" id="bookLive" value="${b.livelibRating||''}"></div>
@@ -348,10 +369,17 @@
       <div class="field full-span"><label>Ссылка LiveLib или Яндекс Книг</label><input id="bookUrl" value="${escapeAttr(b.sourceUrl||'')}"></div>
       <div class="field full-span"><label>Аннотация / заметка</label><textarea id="bookNote">${escapeHtml(b.note||'')}</textarea></div>
     </div><button class="primary full" id="saveBook">${editBook?'Сохранить изменения':'Добавить книгу'}</button>`, editBook?'Редактирование':'Добавить книгу');
+
+    const renderPreview=()=>{const title=document.getElementById('bookTitle')?.value.trim()||b.title||'Новая книга';const wrap=document.getElementById('coverPreviewWrap');if(wrap)wrap.innerHTML=coverMarkup({title,coverData:pendingCoverData,coverUrl:pendingCoverUrl},'detail-cover');};
+    document.getElementById('bookTitle').addEventListener('input',renderPreview);
+    document.getElementById('applyCoverUrl').addEventListener('click',()=>{pendingCoverUrl=document.getElementById('bookCoverUrl').value.trim();pendingCoverData='';renderPreview();toast(pendingCoverUrl?'Обложка по ссылке применена':'Ссылка на обложку очищена')});
+    document.getElementById('clearCover').addEventListener('click',()=>{pendingCoverData='';pendingCoverUrl='';document.getElementById('bookCoverUrl').value='';document.getElementById('bookCoverFile').value='';renderPreview();});
+    document.getElementById('bookCoverFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{pendingCoverData=await imageFileToDataUrl(file,420,630,.84);pendingCoverUrl='';document.getElementById('bookCoverUrl').value='';renderPreview();toast('Обложка загружена')}catch(err){console.error(err);toast('Не удалось загрузить обложку')}});
+
     document.getElementById('saveBook').addEventListener('click',()=>{
       const title=document.getElementById('bookTitle').value.trim(),author=document.getElementById('bookAuthor').value.trim(); if(!title||!author){toast('Укажи название и автора');return}
       const target=editBook||{id:`b_${Date.now()}`,addedAppDate:TODAY,source:'Ручной ввод',forecastHistory:[]};
-      Object.assign(target,{title,author,status:document.getElementById('bookStatus').value,format:document.getElementById('bookFormat').value,livelibRating:numOrNull(document.getElementById('bookLive').value),yandexRating:numOrNull(document.getElementById('bookYandex').value),addedWantDate:document.getElementById('bookAdded').value||null,readDate:document.getElementById('bookRead').value||null,category:document.getElementById('bookCategory').value.trim(),series:document.getElementById('bookSeries').value.trim(),sourceUrl:document.getElementById('bookUrl').value.trim(),note:document.getElementById('bookNote').value.trim(),manualEdited:true});
+      Object.assign(target,{title,author,status:document.getElementById('bookStatus').value,format:document.getElementById('bookFormat').value,livelibRating:numOrNull(document.getElementById('bookLive').value),yandexRating:numOrNull(document.getElementById('bookYandex').value),addedWantDate:document.getElementById('bookAdded').value||null,readDate:document.getElementById('bookRead').value||null,category:document.getElementById('bookCategory').value.trim(),series:document.getElementById('bookSeries').value.trim(),sourceUrl:document.getElementById('bookUrl').value.trim(),note:document.getElementById('bookNote').value.trim(),coverData:pendingCoverData,coverUrl:pendingCoverUrl,manualEdited:true});
       if(!editBook) state.books.push(target); recalculateAll(true); save(); closeModal(); toast(editBook?'Книга обновлена':'Книга добавлена'); render();
     });
   }
@@ -450,8 +478,8 @@
   }
   function parseTableRows(rows,fileName,sheetName){
     let hi=rows.findIndex(r=>r.some(c=>normalize(c)==='книга')&&r.some(c=>normalize(c)==='автор'));if(hi<0)return[];const headers=rows[hi].map(c=>String(c).trim());const idx=(patterns)=>headers.findIndex(h=>patterns.some(p=>normalize(h).includes(normalize(p))));
-    const titleI=idx(['Книга','Название']),authorI=idx(['Автор']),mineI=idx(['Моя оценка']),liveI=idx(['Средняя оценка LiveLib','Средняя LiveLib']),yanI=idx(['Яндекс']),readI=idx(['Дата прочтения']),wantI=idx(['Дата добавления']),catI=idx(['Категория','Жанр']),forecastI=idx(['Прогноз твоей оценки']),reasonI=idx(['Почему так']),linkI=idx(['Ссылка']);
-    return rows.slice(hi+1).filter(r=>r[titleI]&&r[authorI]).map(r=>{const status=(mineI>=0&&r[mineI]!==''||readI>=0&&r[readI])?'read':'want';return{id:`imp_${Date.now()}_${Math.random().toString(36).slice(2)}`,status,title:String(r[titleI]).trim(),author:String(r[authorI]).trim(),myRating:numOrNull(r[mineI]),livelibRating:numOrNull(r[liveI]),yandexRating:numOrNull(r[yanI]),readDate:parseDate(r[readI]),addedWantDate:parseDate(r[wantI]),addedAppDate:TODAY,category:catI>=0?String(r[catI]||'').trim():'',forecastSeed:numOrNull(r[forecastI]),forecastReason:reasonI>=0?String(r[reasonI]||'').trim():'',sourceUrl:linkI>=0?String(r[linkI]||'').trim():'',source:'Импорт Excel',format:'text',importSource:`${fileName} / ${sheetName}`}});
+    const titleI=idx(['Книга','Название']),authorI=idx(['Автор']),mineI=idx(['Моя оценка']),liveI=idx(['Средняя оценка LiveLib','Средняя LiveLib']),yanI=idx(['Яндекс']),readI=idx(['Дата прочтения']),wantI=idx(['Дата добавления']),catI=idx(['Категория','Жанр']),forecastI=idx(['Прогноз твоей оценки']),reasonI=idx(['Почему так']),linkI=idx(['Ссылка']),coverI=idx(['Обложка','Cover','Cover URL']);
+    return rows.slice(hi+1).filter(r=>r[titleI]&&r[authorI]).map(r=>{const status=(mineI>=0&&r[mineI]!==''||readI>=0&&r[readI])?'read':'want';return{id:`imp_${Date.now()}_${Math.random().toString(36).slice(2)}`,status,title:String(r[titleI]).trim(),author:String(r[authorI]).trim(),myRating:numOrNull(r[mineI]),livelibRating:numOrNull(r[liveI]),yandexRating:numOrNull(r[yanI]),readDate:parseDate(r[readI]),addedWantDate:parseDate(r[wantI]),addedAppDate:TODAY,category:catI>=0?String(r[catI]||'').trim():'',forecastSeed:numOrNull(r[forecastI]),forecastReason:reasonI>=0?String(r[reasonI]||'').trim():'',sourceUrl:linkI>=0?String(r[linkI]||'').trim():'',coverUrl:coverI>=0?String(r[coverI]||'').trim():'',source:'Импорт Excel',format:'text',importSource:`${fileName} / ${sheetName}`}});
   }
   function showImportReview(drafts,label){
     const matches=drafts.map(d=>({draft:d,existing:findDuplicate(d)}));const duplicateCount=matches.filter(x=>x.existing).length;
@@ -503,6 +531,35 @@
 
   function handleSharedUrl(){const p=new URLSearchParams(location.search);const url=p.get('url')||p.get('share_url');if(url){setTimeout(()=>{openLinkImport();const el=document.getElementById('importUrl');if(el)el.value=url},300);history.replaceState({},'',location.pathname)}}
   function registerServiceWorker(){if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(console.warn)}
+
+
+  function coverMarkup(book, cls='cover'){
+    const src = getCoverSrc(book);
+    if(src) return `<div class="${cls} has-image"><img src="${escapeAttr(src)}" alt="Обложка: ${escapeAttr(book.title||'книга')}"></div>`;
+    return `<div class="${cls}">${escapeHtml(shortTitle(book.title||''))}</div>`;
+  }
+  function getCoverSrc(book){ return book?.coverData || book?.coverUrl || ''; }
+  function imageFileToDataUrl(file, maxW=420, maxH=630, quality=.84){
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onerror=()=>reject(new Error('Не удалось прочитать файл'));
+      reader.onload=()=>{
+        const img=new Image();
+        img.onerror=()=>reject(new Error('Не удалось обработать изображение'));
+        img.onload=()=>{
+          let {width,height}=img;
+          const ratio=Math.min(maxW/width, maxH/height, 1);
+          const canvas=document.createElement('canvas');
+          canvas.width=Math.round(width*ratio); canvas.height=Math.round(height*ratio);
+          const ctx=canvas.getContext('2d');
+          ctx.drawImage(img,0,0,canvas.width,canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src=String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
 
   function ratingOptions(selected){const a=[];for(let x=1;x<=5;x+=.5)a.push(`<option value="${x}" ${Number(selected)===x?'selected':''}>${formatScore(x)}</option>`);return a.join('')}
   function findRatingSource(b){return [b.livelibRating,b.yandexRating].filter(Number.isFinite)}
