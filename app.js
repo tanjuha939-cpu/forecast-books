@@ -3,11 +3,35 @@
 
   const STORAGE_KEY = 'bookPredictorStateV1';
   const UI_KEY = 'bookPredictorUiV2';
-  const APP_VERSION = '1.3';
+  const APP_VERSION = '1.5';
   const TODAY = localDateString(new Date());
   const POSITIVE_REASONS = ['Необычная идея','Сильная история','Интрига','Динамика','Неожиданные повороты','Персонажи','Эмоции','Атмосфера','Легко читается','Сильный финал','Практичность','Полезные мысли'];
   const NEGATIVE_REASONS = ['Затянуто','Предсказуемо','Идея не новая','Мало событий','Нелогичный сюжет','Раздражающие герои','Слабый финал','Тяжёлый язык','Много воды','Повторы','Неправдоподобно','Не вызвало эмоций'];
   const CHARACTERISTICS = ['Идея','Сюжет','Новизна','Динамика','Атмосфера','Персонажи','Эмоциональный эффект','Стиль и язык','Финал','Желание читать автора'];
+  const FORECAST_TRAITS = [
+    {label:'Необычная идея',kind:'positive',keywords:['необыч','оригинальн','уникальн','эксперимент','концепц','что если','антиутоп','утоп','технолог','искусственн интеллект','виртуальн','генет','альтернативн реальн']},
+    {label:'Сильная история',kind:'positive',keywords:['истори','сюжет','семейн тайн','драма','судьб']},
+    {label:'Интрига',kind:'positive',keywords:['триллер','тайн','загад','расследован','исчезнов','убийств','секрет','детектив','интриг','преступ']},
+    {label:'Динамика',kind:'positive',keywords:['динамич','быстр темп','стремительн','экшен','погон','напряженн','остросюжет']},
+    {label:'Неожиданные повороты',kind:'positive',keywords:['неожидан','поворот','твист','развязк']},
+    {label:'Персонажи',kind:'positive',keywords:['психолог','характер','геро','персонаж','отношени','семейн']},
+    {label:'Эмоции',kind:'positive',keywords:['эмоцион','трогательн','пронзительн','драматич','трагед','переживан']},
+    {label:'Атмосфера',kind:'positive',keywords:['атмосфер','мрачн','готич','клаустрофоб','мистич','нуар','уютн']},
+    {label:'Легко читается',kind:'positive',keywords:['легко чита','легк язык','иронич','юмор','увлекательн']},
+    {label:'Сильный финал',kind:'positive',keywords:['сильн финал','мощн финал','финал удив','неожидан финал']},
+    {label:'Затянуто',kind:'risk',keywords:['затянут','медлен темп','нетороплив','неспешн','медленн','долго раскач']},
+    {label:'Предсказуемо',kind:'risk',keywords:['предсказуем','угадыва','очевидн развяз']},
+    {label:'Идея не новая',kind:'risk',keywords:['вторичн','идея не нов','знакомая идея','шаблонн','банальн концепц']},
+    {label:'Мало событий',kind:'risk',keywords:['мало событ','почти ничего не происходит','камерн повествован']},
+    {label:'Нелогичный сюжет',kind:'risk',keywords:['нелогич','сюжетн дыр','нестыков']},
+    {label:'Раздражающие герои',kind:'risk',keywords:['раздражающ геро','неприятн геро','токсичн персонаж']},
+    {label:'Слабый финал',kind:'risk',keywords:['слаб финал','смазан финал','разочаровывающ финал','спорн финал']},
+    {label:'Тяжёлый язык',kind:'risk',keywords:['тяжел язык','сложн язык','плотн текст','экспериментальн проз','много описан']},
+    {label:'Много воды',kind:'risk',keywords:['много воды','водян','лишн рассужден','избыточн объяснен']},
+    {label:'Повторы',kind:'risk',keywords:['повторя','повторы','одна и та же мысл']},
+    {label:'Неправдоподобно',kind:'risk',keywords:['неправдоподоб','натянут','нереалистич']},
+    {label:'Не вызвало эмоций',kind:'risk',keywords:['безэмоцион','холодн повествован','не цепляет','не вызывает эмоц']}
+  ];
 
   const state = loadState();
   const ui = loadUi();
@@ -62,6 +86,7 @@
       b.coverData ||= '';
       b.coverUrl ||= '';
       b.forecastHistory ||= [];
+      if(b.forecastTraits && !Array.isArray(b.forecastTraits)) b.forecastTraits=[];
     });
     recalculateAll(false);
     save();
@@ -270,9 +295,12 @@
     openModal(`
       <div class="detail-head">${coverMarkup(b,'detail-cover')}<div><h2>${escapeHtml(b.title)}</h2><p class="muted" style="margin:4px 0">${escapeHtml(b.author||'')}</p><div class="meta"><span>${escapeHtml(b.category||'')}</span><span class="tag">${b.format==='audio'?'Аудио':'Текст'}</span></div></div></div>
       <section class="score-panel card"><div class="muted small">Персональный прогноз</div><div class="big-score">${formatScore(f.score)} / 5,0</div><p>Ожидаемая фактическая оценка: <strong>от ${formatScore(f.low)} до ${formatScore(f.high)}</strong></p><div class="score-grid"><div class="score-box"><strong>${f.probability}%</strong><small>вероятность, что понравится</small></div><div class="score-box"><strong>${f.confidence}</strong><small>уверенность прогноза</small></div></div></section>
-      <section class="card" style="padding:15px;margin-bottom:12px"><h3>Почему может понравиться</h3><ul class="reason-list good">${f.positive.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></section>
-      <section class="card" style="padding:15px;margin-bottom:12px"><h3>Что может не понравиться</h3><ul class="reason-list risk">${f.risks.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul></section>
-      <section class="card" style="padding:15px;margin-bottom:12px"><h3>Основание прогноза</h3><p>${escapeHtml(f.explanation)}</p><p class="muted small">Уровень уверенности: ${escapeHtml(f.confidenceReason)}. Пояснение формируется без сюжетных спойлеров.</p></section>
+      ${f.needsTraits?`<div class="warning"><strong>Прогноз можно уточнить.</strong> В карточке книги мало сведений о темпе, идее и подаче. Добавь аннотацию или проверь «Признаки для прогноза» через кнопку «Редактировать».</div>`:''}
+      <section class="card forecast-story"><h3>Что тебя может зацепить</h3>${f.hooks.map(x=>`<p>${escapeHtml(x)}</p>`).join('')}</section>
+      <section class="card forecast-story"><h3>Что может испортить впечатление</h3>${f.watchouts.map(x=>`<p>${escapeHtml(x)}</p>`).join('')}</section>
+      <section class="card forecast-story"><h3>Почему прогноз именно такой</h3>${f.why.map(x=>`<p>${escapeHtml(x)}</p>`).join('')}<p class="muted small">${escapeHtml(f.confidenceReason)}</p></section>
+      ${f.similarBooks?.length?`<section class="card forecast-story"><h3>На что из прочитанного похоже</h3><div class="similar-list">${f.similarBooks.map(x=>`<div class="similar-item"><div><strong>${escapeHtml(x.title)}</strong><span>${escapeHtml(x.author||'')}</span></div><div class="similar-rating">${formatScore(x.rating)}</div><p>${escapeHtml(x.reason)}</p></div>`).join('')}</div></section>`:''}
+      <details class="card forecast-tech"><summary>Как рассчитано</summary><p>${escapeHtml(f.technical)}</p><p class="muted small">Массовые оценки и старый прогноз используются только как дополнительные сигналы, а не как основное объяснение.</p></details>
       ${b.lastForecastChange?`<div class="warning">Прогноз изменился на ${b.lastForecastChange>0?'+':''}${b.lastForecastChange.toFixed(1)} после последнего пересчёта.</div>`:''}
       <div class="button-row" style="margin-top:14px"><button class="secondary" data-modal-action="wrong">Прогноз кажется неверным</button><button class="primary" data-modal-action="mark-read">Отметить прочитанной</button></div>
       <div class="button-row" style="margin-top:8px"><button class="secondary" data-modal-action="edit">Редактировать</button><button class="secondary" data-modal-action="remove">Удалить / скрыть</button></div>`, b.title);
@@ -281,10 +309,11 @@
     bindModalAction('edit',()=>openAddBook('want',b));
     bindModalAction('remove',()=>openRemoveBook(b));
   }
+
   function openReadDetail(b){
     openModal(`
       <div class="detail-head">${coverMarkup(b,'detail-cover')}<div><h2>${escapeHtml(b.title)}</h2><p class="muted" style="margin:4px 0">${escapeHtml(b.author||'')}</p><div class="meta"><span>${escapeHtml(b.category||'')}</span><span class="tag">${b.format==='audio'?'Аудио':'Текст'}</span></div></div></div>
-      <section class="score-panel card"><div class="muted small">Твоя оценка</div><div class="big-score">${formatScore(b.myRating||0)} / 5,0</div><p>LiveLib: <strong>${b.livelibRating?formatScore(b.livelibRating):'—'}</strong> &nbsp; Яндекс Книги: <strong>${b.yandexRating?formatScore(b.yandexRating):'—'}</strong></p><p class="muted small">Прочитана: ${b.readDate?formatDate(b.readDate):'дата неизвестна'}</p></section>
+      <section class="score-panel card"><div class="muted small">Твоя оценка</div><div class="big-score">${b.myRating!=null?`${formatScore(b.myRating)} / 5,0`:'—'}</div><p>LiveLib: <strong>${b.livelibRating?formatScore(b.livelibRating):'—'}</strong> &nbsp; Яндекс Книги: <strong>${b.yandexRating?formatScore(b.yandexRating):'—'}</strong></p><p class="muted small">Прочитана: ${b.readDate?formatDate(b.readDate):'дата неизвестна'}</p></section>
       ${renderImpressionsDetail(b)}
       ${b.format==='audio'?`<section class="card narrator-card"><h3>Чтец</h3><p>Оценка: <strong>${b.narratorRating?formatScore(b.narratorRating):'не указана'}</strong></p>${b.narratorComment?`<p class="muted">${escapeHtml(b.narratorComment)}</p>`:''}</section>`:''}
       ${b.poorMemory?'<div class="warning">Отмечено: содержание плохо помнится. Эта книга слабее влияет на прогноз.</div>':''}
@@ -340,6 +369,7 @@
     document.getElementById('impFormat').addEventListener('change',e=>document.getElementById('narratorBlock').style.display=e.target.value==='audio'?'block':'none');
     document.getElementById('saveImpressions').addEventListener('click',()=>{
       const chars={}; document.querySelectorAll('[data-char]').forEach(s=>{if(s.value)chars[s.dataset.char]=s.value});
+      if(markRead && book.status==='want' && !book.forecastBeforeRead){book.forecastBeforeRead=structuredClone(book.forecast||calculateForecast(book));}
       book.myRating=Number(document.getElementById('impRating').value); book.status='read'; book.statusChangedDate=TODAY; book.readDate=document.getElementById('impReadDate').value||TODAY; book.format=document.getElementById('impFormat').value; book.poorMemory=document.getElementById('poorMemory').checked;
       book.impressions={overall:document.getElementById('impOverall').value,positive:selectedValues('pos'),negative:selectedValues('neg'),characteristics:chars,expectation:document.getElementById('impExpectation').value,comment:document.getElementById('impComment').value.trim()};
       if(book.format==='audio'){book.narratorRating=Number(document.getElementById('narratorRating').value);book.narratorComment=document.getElementById('narratorComment').value.trim()}
@@ -359,6 +389,7 @@
       <div class="field full-span"><label>Автор *</label><input id="bookAuthor" value="${escapeAttr(b.author||'')}"></div>
       <div class="field full-span"><label>Обложка</label><div class="cover-editor"><div id="coverPreviewWrap">${coverMarkup({title:b.title||'Новая книга',coverData:pendingCoverData,coverUrl:pendingCoverUrl},'detail-cover')}</div><div class="cover-editor-actions"><input type="file" id="bookCoverFile" accept="image/*"><input id="bookCoverUrl" placeholder="или вставь ссылку на изображение" value="${escapeAttr(pendingCoverUrl)}"><div class="button-row" style="margin-top:8px"><button type="button" class="secondary" id="applyCoverUrl">Использовать ссылку</button><button type="button" class="secondary" id="clearCover">Удалить обложку</button></div><p class="muted small">Если загрузить изображение с устройства, оно будет встроено в книгу и сохранится в резервной копии.</p></div></div></div>
       <div class="field"><label>Список</label><select id="bookStatus"><option value="want" ${(b.status||defaultStatus)==='want'?'selected':''}>Хочу прочитать</option><option value="read" ${(b.status||defaultStatus)==='read'?'selected':''}>Прочитано</option></select></div>
+      <div class="field" id="myRatingField"><label>Моя оценка</label><select id="bookMyRating">${optionalRatingOptions(b.myRating)}</select></div>
       <div class="field"><label>Формат</label><select id="bookFormat"><option value="text" ${(b.format||'text')==='text'?'selected':''}>Текст</option><option value="audio" ${b.format==='audio'?'selected':''}>Аудио</option></select></div>
       <div class="field"><label>LiveLib</label><input type="number" min="1" max="5" step="0.01" id="bookLive" value="${b.livelibRating||''}"></div>
       <div class="field"><label>Яндекс Книги</label><input type="number" min="1" max="5" step="0.01" id="bookYandex" value="${b.yandexRating||''}"></div>
@@ -368,10 +399,21 @@
       <div class="field full-span"><label>Серия</label><input id="bookSeries" value="${escapeAttr(b.series||'')}"></div>
       <div class="field full-span"><label>Ссылка LiveLib или Яндекс Книг</label><input id="bookUrl" value="${escapeAttr(b.sourceUrl||'')}"></div>
       <div class="field full-span"><label>Аннотация / заметка</label><textarea id="bookNote">${escapeHtml(b.note||'')}</textarea></div>
+      <div class="field full-span forecast-traits-field"><div class="field-heading-inline"><div><label>Признаки для прогноза</label><p class="muted small">Необязательно. Приложение попробует определить их из жанра и аннотации, но ты можешь поправить.</p></div><button type="button" class="secondary" id="detectTraits">Определить заново</button></div><div class="trait-groups"><div><span class="muted small">Может зацепить</span><div class="check-grid" id="positiveTraits"></div></div><div><span class="muted small">Риски</span><div class="check-grid" id="riskTraits"></div></div></div></div>
     </div><button class="primary full" id="saveBook">${editBook?'Сохранить изменения':'Добавить книгу'}</button>`, editBook?'Редактирование':'Добавить книгу');
 
+    const initialTraits=(Array.isArray(b.forecastTraits)&&b.forecastTraits.length?b.forecastTraits:detectBookTraits(b).map(x=>x.label));
+    const renderTraitChecks=(selected=initialTraits)=>{
+      const chosen=new Set(selected||[]);
+      const make=kind=>FORECAST_TRAITS.filter(t=>t.kind===kind).map(t=>`<label class="check-pill"><input type="checkbox" name="forecastTrait" value="${escapeAttr(t.label)}" ${chosen.has(t.label)?'checked':''}>${escapeHtml(t.label)}</label>`).join('');
+      document.getElementById('positiveTraits').innerHTML=make('positive');document.getElementById('riskTraits').innerHTML=make('risk');
+    };
+    renderTraitChecks();
+    document.getElementById('detectTraits').addEventListener('click',()=>{const temp={title:document.getElementById('bookTitle').value,category:document.getElementById('bookCategory').value,note:document.getElementById('bookNote').value,forecastReason:b.forecastReason||''};const detected=detectBookTraits(temp).map(x=>x.label);renderTraitChecks(detected);toast(detected.length?`Определено признаков: ${detected.length}`:'Явных признаков не найдено — можно выбрать вручную')});
     const renderPreview=()=>{const title=document.getElementById('bookTitle')?.value.trim()||b.title||'Новая книга';const wrap=document.getElementById('coverPreviewWrap');if(wrap)wrap.innerHTML=coverMarkup({title,coverData:pendingCoverData,coverUrl:pendingCoverUrl},'detail-cover');};
     document.getElementById('bookTitle').addEventListener('input',renderPreview);
+    const syncRatingVisibility=()=>{const read=document.getElementById('bookStatus').value==='read';document.getElementById('myRatingField').classList.toggle('hidden',!read);};
+    document.getElementById('bookStatus').addEventListener('change',syncRatingVisibility); syncRatingVisibility();
     document.getElementById('applyCoverUrl').addEventListener('click',()=>{pendingCoverUrl=document.getElementById('bookCoverUrl').value.trim();pendingCoverData='';renderPreview();toast(pendingCoverUrl?'Обложка по ссылке применена':'Ссылка на обложку очищена')});
     document.getElementById('clearCover').addEventListener('click',()=>{pendingCoverData='';pendingCoverUrl='';document.getElementById('bookCoverUrl').value='';document.getElementById('bookCoverFile').value='';renderPreview();});
     document.getElementById('bookCoverFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{pendingCoverData=await imageFileToDataUrl(file,420,630,.84);pendingCoverUrl='';document.getElementById('bookCoverUrl').value='';renderPreview();toast('Обложка загружена')}catch(err){console.error(err);toast('Не удалось загрузить обложку')}});
@@ -379,7 +421,10 @@
     document.getElementById('saveBook').addEventListener('click',()=>{
       const title=document.getElementById('bookTitle').value.trim(),author=document.getElementById('bookAuthor').value.trim(); if(!title||!author){toast('Укажи название и автора');return}
       const target=editBook||{id:`b_${Date.now()}`,addedAppDate:TODAY,source:'Ручной ввод',forecastHistory:[]};
-      Object.assign(target,{title,author,status:document.getElementById('bookStatus').value,format:document.getElementById('bookFormat').value,livelibRating:numOrNull(document.getElementById('bookLive').value),yandexRating:numOrNull(document.getElementById('bookYandex').value),addedWantDate:document.getElementById('bookAdded').value||null,readDate:document.getElementById('bookRead').value||null,category:document.getElementById('bookCategory').value.trim(),series:document.getElementById('bookSeries').value.trim(),sourceUrl:document.getElementById('bookUrl').value.trim(),note:document.getElementById('bookNote').value.trim(),coverData:pendingCoverData,coverUrl:pendingCoverUrl,manualEdited:true});
+      const oldStatus=target.status;
+      const status=document.getElementById('bookStatus').value;
+      if(oldStatus==='want'&&status==='read'&&!target.forecastBeforeRead){target.forecastBeforeRead=structuredClone(target.forecast||calculateForecast(target));}
+      Object.assign(target,{title,author,status,myRating:status==='read'?numOrNull(document.getElementById('bookMyRating').value):null,format:document.getElementById('bookFormat').value,livelibRating:numOrNull(document.getElementById('bookLive').value),yandexRating:numOrNull(document.getElementById('bookYandex').value),addedWantDate:document.getElementById('bookAdded').value||null,readDate:document.getElementById('bookRead').value||null,category:document.getElementById('bookCategory').value.trim(),series:document.getElementById('bookSeries').value.trim(),sourceUrl:document.getElementById('bookUrl').value.trim(),note:document.getElementById('bookNote').value.trim(),forecastTraits:[...document.querySelectorAll('input[name="forecastTrait"]:checked')].map(x=>x.value),forecastTraitsManual:true,coverData:pendingCoverData,coverUrl:pendingCoverUrl,manualEdited:true});
       if(!editBook) state.books.push(target); recalculateAll(true); save(); closeModal(); toast(editBook?'Книга обновлена':'Книга добавлена'); render();
     });
   }
@@ -417,39 +462,250 @@
   function progress(label,value,cls){return `<div class="progress-row"><span>${label}</span><div class="bar ${cls}"><i style="width:${Math.max(0,Math.min(100,value||0))}%"></i></div><strong>${Math.round(value||0)}%</strong></div>`}
 
   function profileStats(){
-    const read=readBooks(); const avg=weightedAverage(read.map(b=>({v:b.myRating,w:b.poorMemory?.5:1}))); const withSite=read.filter(b=>b.livelibRating); const delta=withSite.length?average(withSite.map(b=>b.myRating-b.livelibRating)):0;
+    const readAll=readBooks(); const read=readAll.filter(b=>Number.isFinite(b.myRating)); const avg=weightedAverage(read.map(b=>({v:b.myRating,w:b.poorMemory?.5:1}))); const withSite=read.filter(b=>b.livelibRating); const delta=withSite.length?average(withSite.map(b=>b.myRating-b.livelibRating)):0;
     const highShare=read.length?Math.round(read.filter(b=>b.myRating>=4).length/read.length*100):0;
     const reasonImpact={}; read.forEach(b=>{(b.impressions?.positive||[]).forEach(r=>collectImpact(reasonImpact,r,b.myRating,avg));(b.impressions?.negative||[]).forEach(r=>collectImpact(reasonImpact,r,b.myRating,avg));});
     const arr=Object.entries(reasonImpact).map(([label,v])=>({label,value:v.sum/v.count,count:v.count}));
     const positive=arr.filter(x=>x.value>=0).sort((a,b)=>b.value-a.value),negative=arr.filter(x=>x.value<0).sort((a,b)=>a.value-b.value);
     const cat={}; read.forEach(b=>{const k=b.category||'Без категории';cat[k]||=[];cat[k].push(b.myRating)}); const cats=Object.entries(cat).map(([k,v])=>({k,avg:average(v),n:v.length})).filter(x=>x.n>=1);
     const strongZones=cats.filter(x=>x.avg>=4).sort((a,b)=>b.avg-a.avg).slice(0,4).map(x=>x.k); const riskZones=cats.filter(x=>x.avg<3).sort((a,b)=>a.avg-b.avg).slice(0,4).map(x=>x.k);
-    return {avg,delta,highShare,marked:read.filter(b=>b.impressions).length,positive,negative,strongZones,riskZones,accuracy:accuracyStats()};
+    return {avg,delta,highShare,marked:readAll.filter(b=>b.impressions).length,positive,negative,strongZones,riskZones,accuracy:accuracyStats()};
   }
   function collectImpact(obj,key,rating,avg){obj[key]||={sum:0,count:0};obj[key].sum+=rating-avg;obj[key].count++}
   function accuracyStats(){
-    const checked=readBooks().filter(b=>b.forecastBeforeRead&&b.myRating!=null); if(!checked.length)return{count:0,mae:0,within05:0,within10:0,over10:0,classAccuracy:0,byConfidence:{}};
+    const checked=readBooks().filter(b=>b.forecastBeforeRead&&Number.isFinite(b.myRating)); if(!checked.length)return{count:0,mae:0,within05:0,within10:0,over10:0,classAccuracy:0,byConfidence:{}};
     const errors=checked.map(b=>Math.abs(b.forecastBeforeRead.score-b.myRating)); const classCorrect=checked.filter(b=>(b.forecastBeforeRead.score>=3.5)===(b.myRating>=3.5)).length; const by={}; ['Высокая','Средняя','Низкая'].forEach(c=>{const x=checked.filter(b=>b.forecastBeforeRead.confidence===c);by[c]=x.length?Math.round(x.filter((b,i)=>Math.abs(b.forecastBeforeRead.score-b.myRating)<=.5).length/x.length*100):0});
     return{count:checked.length,mae:average(errors),within05:pct(errors.filter(e=>e<=.5).length,errors.length),within10:pct(errors.filter(e=>e<=1).length,errors.length),over10:pct(errors.filter(e=>e>1).length,errors.length),classAccuracy:pct(classCorrect,checked.length),byConfidence:by};
   }
 
   function calculateForecast(book){
-    const read=readBooks();
-    const overall=weightedAverage(read.map(b=>({v:b.myRating,w:recencyWeight(b.readDate)*(b.poorMemory?.45:1)})))||3.6;
-    let score=overall; const factors=[]; const risks=[]; let evidence=0;
+    const read=readBooks().filter(b=>Number.isFinite(b.myRating));
+    const model=buildTasteModel(read);
+    const overall=model.overall||3.6;
+    let score=overall;
+    let evidence=0;
+    const technical=[];
+    const hooks=[];
+    const watchouts=[];
+    const why=[];
+
+    const traits=getBookTraits(book);
+    const positiveTraits=traits.filter(t=>t.kind==='positive');
+    const riskTraits=traits.filter(t=>t.kind==='risk');
+
+    const applied=[];
+    traits.forEach(t=>{
+      const stat=model.reasonStats[t.label];
+      if(!stat||stat.count<1)return;
+      const reliability=Math.min(.9,.28+stat.count*.09);
+      const raw=(stat.avg-overall)*reliability;
+      const aligned=t.kind==='positive'?Math.max(0,raw):Math.min(0,raw);
+      const effect=clamp(aligned,-.42,.42);
+      score+=effect;
+      evidence+=Math.min(4,stat.count)*(.6+(t.source==='manual'?.6:0));
+      applied.push({trait:t,stat,effect});
+    });
+
     const author=read.filter(b=>normalize(b.author)===normalize(book.author));
-    if(author.length){const av=weightedAverage(author.map(b=>({v:b.myRating,w:recencyWeight(b.readDate)})));const effect=(av-overall)*Math.min(.85,.45+author.length*.13);score+=effect;factors.push(`${book.author}: средняя личная оценка ${formatScore(av)} по ${author.length} книг.`);evidence+=author.length*3;if(av<3.2)risks.push('По этому автору есть отрицательный личный опыт.');}
-    const catTokens=tokenize(book.category); const similar=read.filter(b=>overlap(catTokens,tokenize(b.category))>=.25);
-    if(similar.length){const av=weightedAverage(similar.map(b=>({v:b.myRating,w:recencyWeight(b.readDate)})));score+=(av-overall)*.45;factors.push(`Похожие жанры и темы в среднем получают ${formatScore(av)}.`);evidence+=Math.min(8,similar.length);if(av<3.2)risks.push('Похожие по типу книги нередко получали низкую оценку.');}
-    const site=[book.livelibRating,book.yandexRating].filter(Number.isFinite); if(site.length){const siteAvg=average(site);const userSite=read.filter(b=>b.livelibRating).map(b=>b.myRating-b.livelibRating);const strict=userSite.length?average(userSite):-.4;const adjusted=siteAvg+strict;score+=clamp((adjusted-score)*.22,-.35,.35);factors.push(`Оценка аудитории ${formatScore(siteAvg)} скорректирована на твою обычную строгость.`);evidence+=2;if(siteAvg<3.7)risks.push('Средняя оценка читателей ниже обычной для списка.');}
-    if(book.forecastSeed && !book.manualEdited){score=score*.45+book.forecastSeed*.55;factors.push('Учтён ранее рассчитанный персональный прогноз.');evidence+=4;}
-    const feedback=(book.forecastFeedback||[]).at(-1); if(feedback?.reason.includes('слишком высокий'))score-=.3;if(feedback?.reason.includes('слишком низкий'))score+=.3;
-    score=round1(clamp(score,1,5)); const confidence=evidence>=12?'Высокая':evidence>=5?'Средняя':'Низкая'; const range=confidence==='Высокая'?.5:confidence==='Средняя'?.7:1;
+    if(author.length){
+      const av=weightedAverage(author.map(b=>({v:b.myRating,w:recencyWeight(b.readDate)*(b.poorMemory?.55:1)})));
+      const effect=clamp((av-overall)*Math.min(.5,.2+author.length*.08),-.35,.35);
+      score+=effect;evidence+=Math.min(5,author.length*1.2);
+      technical.push(`Автор: ${formatScore(av)} по ${author.length} ${bookWord(author.length)}; вклад ${signed(effect)}.`);
+      if(av>=4&&author.length>=2) hooks.push(`У тебя уже есть хороший опыт с ${book.author}: ${author.length} ${bookWord(author.length)} в среднем получили ${formatScore(av)}. Но автор здесь работает как дополнительный плюс — важнее совпадение конкретных признаков книги.`);
+      if(av<3.3) watchouts.push(`С этим автором у тебя пока скорее слабое совпадение: средняя личная оценка ${formatScore(av)} по ${author.length} ${bookWord(author.length)}.`);
+    }
+
+    const catTokens=tokenize(book.category);
+    const genreSimilar=read.filter(b=>overlap(catTokens,tokenize(b.category))>=.25);
+    if(genreSimilar.length){
+      const av=weightedAverage(genreSimilar.map(b=>({v:b.myRating,w:recencyWeight(b.readDate)})));
+      const effect=clamp((av-overall)*.28,-.28,.28);score+=effect;evidence+=Math.min(4,genreSimilar.length*.45);
+      technical.push(`Жанр/темы: похожие книги в среднем ${formatScore(av)}; вклад ${signed(effect)}.`);
+    }
+
+    applied.sort((a,b)=>Math.abs(b.effect)-Math.abs(a.effect));
+    applied.filter(x=>x.effect>.04).slice(0,3).forEach(x=>{
+      hooks.push(hookText(x.trait.label,x.stat,x.effect));
+    });
+    applied.filter(x=>x.effect<-.04).slice(0,3).forEach(x=>{
+      watchouts.push(riskText(x.trait.label,x.stat,x.effect));
+    });
+
+    // Если признак книги есть, но пользовательская статистика по нему пока слабая — всё равно объясняем, что именно видим.
+    positiveTraits.filter(t=>!applied.some(a=>a.trait.label===t.label)).slice(0,2).forEach(t=>{
+      hooks.push(`В карточке книги виден сигнал «${t.label.toLowerCase()}». Для тебя это выглядит потенциально интересным, но по размеченным книгам пока мало данных, чтобы сильно повышать прогноз только из-за этого.`);
+    });
+    riskTraits.filter(t=>!applied.some(a=>a.trait.label===t.label)).slice(0,2).forEach(t=>{
+      watchouts.push(`Есть возможный риск «${t.label.toLowerCase()}», но в твоём профиле пока недостаточно похожих примеров, поэтому я учитываю его осторожно.`);
+    });
+
+    const site=[book.livelibRating,book.yandexRating].filter(Number.isFinite);
+    if(site.length){
+      const siteAvg=average(site);
+      const userVsSites=read.flatMap(b=>{
+        const vals=[b.livelibRating,b.yandexRating].filter(Number.isFinite);
+        return vals.length?[b.myRating-average(vals)]:[];
+      });
+      const strict=userVsSites.length?average(userVsSites):-.35;
+      const adjusted=siteAvg+strict;
+      const effect=clamp((adjusted-score)*.12,-.18,.18);score+=effect;evidence+=1;
+      technical.push(`Оценка читателей ${formatScore(siteAvg)}, поправка на твою строгость ${signed(strict)}, вклад ${signed(effect)}.`);
+    }
+
+    if(book.forecastSeed && !book.manualEdited){
+      const effect=clamp((book.forecastSeed-score)*.10,-.15,.15);score+=effect;evidence+=.5;
+      technical.push(`Старый прогноз используется только как слабый ориентир; вклад ${signed(effect)}.`);
+    }
+
+    const feedback=(book.forecastFeedback||[]).at(-1);
+    if(feedback?.reason.includes('слишком высокий')){score-=.25;technical.push('Учтена твоя обратная связь: предыдущий прогноз казался слишком высоким.');}
+    if(feedback?.reason.includes('слишком низкий')){score+=.25;technical.push('Учтена твоя обратная связь: предыдущий прогноз казался слишком низким.');}
+
+    score=round1(clamp(score,1,5));
+    const traitEvidence=traits.length + applied.reduce((s,x)=>s+Math.min(3,x.stat.count),0);
+    const confidence=(evidence>=12&&traitEvidence>=7)?'Высокая':(evidence>=5&&traitEvidence>=3)?'Средняя':'Низкая';
+    const range=confidence==='Высокая'?.5:confidence==='Средняя'?.7:1;
     const probability=Math.round(100/(1+Math.exp(-2.2*(score-3.5))));
-    const positive=[]; if(author.length&&average(author.map(x=>x.myRating))>=4)positive.push('Есть сильный положительный сигнал по автору.');if(similar.length&&average(similar.map(x=>x.myRating))>=3.8)positive.push('Жанр и тематические признаки совпадают с удачными чтениями.');if((book.livelibRating||0)>=4.3)positive.push('Книга высоко оценена широкой аудиторией.');if(book.forecastReason)positive.push(book.forecastReason);if(!positive.length)positive.push('Есть частичное совпадение с общим профилем чтения.');
-    if(!risks.length){if(confidence==='Низкая')risks.push('Мало похожих прочитанных книг, поэтому прогноз приблизительный.');else risks.push('Главный риск — внешние признаки книги могут не отражать темп и качество реализации.');}
-    return {score,low:roundHalf(clamp(score-range,1,5)),high:roundHalf(clamp(score+range,1,5)),probability,confidence,positive:unique(positive).slice(0,4),risks:unique(risks).slice(0,3),explanation:factors.join(' ')||'Прогноз основан на общей истории оценок.',confidenceReason:confidence==='Высокая'?'достаточно похожих книг и личных сигналов':confidence==='Средняя'?'есть несколько релевантных сигналов':'похожих данных пока мало'};
+
+    const similarBooks=findSimilarReadBooks(book,read,traits).slice(0,3);
+    if(similarBooks.length){
+      const avgSimilar=average(similarBooks.map(x=>x.rating));
+      why.push(`Ближайшие по сочетанию автора, жанра и отмеченных признаков прочитанные книги у тебя получили в среднем ${formatScore(avgSimilar)}. Я использую их как ориентир, но не считаю одинаковыми по качеству.`);
+    }
+    const topPos=applied.filter(x=>x.effect>.04).slice(0,2).map(x=>x.trait.label.toLowerCase());
+    const topNeg=applied.filter(x=>x.effect<-.04).slice(0,2).map(x=>x.trait.label.toLowerCase());
+    if(topPos.length) why.push(`Главные плюсы именно для твоего профиля сейчас: ${joinHuman(topPos)}.`);
+    if(topNeg.length) why.push(`Главные факторы, которые сдерживают оценку: ${joinHuman(topNeg)}.`);
+    if(!topNeg.length&&score<4.5) why.push(`Прогноз не поднимается выше главным образом из-за ограниченной информации о конкретной реализации книги: у нас есть признаки темы и подачи, но нет надёжных данных о том, насколько хорошо они реализованы именно здесь.`);
+    if(score>=4.4&&confidence!=='Высокая') why.push(`Число получилось высоким, но уверенность не максимальная: совпадение по вкусу хорошее, а подтверждений именно по этой комбинации признаков пока немного.`);
+
+    if(!hooks.length){
+      if(genreSimilar.length&&average(genreSimilar.map(x=>x.myRating))>=3.8) hooks.push(`По жанру и тематике книга попадает в твою удачную зону: похожие прочитанные книги у тебя обычно получают около ${formatScore(average(genreSimilar.map(x=>x.myRating)))}.`);
+      else hooks.push('Пока я не вижу достаточно конкретных признаков, за которые можно уверенно зацепиться. Добавь аннотацию или отметь признаки книги — тогда объяснение станет персональнее.');
+    }
+    if(!watchouts.length){
+      const personalRisks=model.topNegative.slice(0,2);
+      if(personalRisks.length) watchouts.push(`У тебя чаще всего снижают оценку ${joinHuman(personalRisks.map(x=>x.label.toLowerCase()))}. По этой книге пока нет уверенного сигнала, что эти проблемы есть, поэтому я не штрафую прогноз заранее.`);
+      else watchouts.push('Явных персональных риск-сигналов по этой книге пока не найдено. Это не означает, что рисков нет — просто имеющихся данных недостаточно, чтобы назвать конкретный слабый пункт.');
+    }
+
+    const marked=model.markedCount;
+    const confidenceReason=confidence==='Высокая'
+      ? `Высокая уверенность: прогноз опирается на ${marked} размеченных книг и несколько совпадающих признаков именно этой книги.`
+      : confidence==='Средняя'
+        ? `Средняя уверенность: личный профиль уже построен по ${marked} размеченным книгам, но по этой книге совпадает только часть хорошо изученных признаков.`
+        : `Низкая уверенность: твоих размеченных книг уже ${marked}, но в карточке этой книги мало конкретных признаков или они редко встречались в твоей истории.`;
+
+    return {
+      score,low:roundHalf(clamp(score-range,1,5)),high:roundHalf(clamp(score+range,1,5)),probability,confidence,
+      hooks:unique(hooks).slice(0,4),watchouts:unique(watchouts).slice(0,4),why:unique(why).slice(0,4),similarBooks,
+      technical:technical.join(' ')||'Расчёт основан на твоей истории оценок и размеченных впечатлениях.',confidenceReason,
+      needsTraits:traits.length<2
+    };
   }
+
+  function buildTasteModel(read){
+    const overall=weightedAverage(read.map(b=>({v:b.myRating,w:recencyWeight(b.readDate)*(b.poorMemory?.45:1)})))||3.6;
+    const buckets={};
+    const add=(label,b)=>{
+      if(!label)return;
+      const w=recencyWeight(b.readDate)*(b.poorMemory?.45:1);
+      buckets[label]||={sum:0,weight:0,count:0};buckets[label].sum+=b.myRating*w;buckets[label].weight+=w;buckets[label].count++;
+    };
+    read.forEach(b=>{
+      (b.impressions?.positive||[]).forEach(r=>add(r,b));
+      (b.impressions?.negative||[]).forEach(r=>add(r,b));
+      const ch=b.impressions?.characteristics||{};
+      Object.entries(ch).forEach(([name,value])=>{
+        const mapped=characteristicToTrait(name,value);if(mapped)add(mapped,b);
+      });
+    });
+    const reasonStats={};
+    Object.entries(buckets).forEach(([label,v])=>reasonStats[label]={label,count:v.count,avg:v.weight?v.sum/v.weight:overall,impact:(v.weight?v.sum/v.weight:overall)-overall});
+    const topPositive=Object.values(reasonStats).filter(x=>x.impact>.05).sort((a,b)=>b.impact-a.impact||b.count-a.count);
+    const topNegative=Object.values(reasonStats).filter(x=>x.impact<-.05).sort((a,b)=>a.impact-b.impact||b.count-a.count);
+    return{overall,reasonStats,topPositive,topNegative,markedCount:read.filter(b=>b.impressions).length};
+  }
+
+  function characteristicToTrait(name,value){
+    const positive=/Очень понравилось|Понравилось/.test(value||'');
+    const negative=/Сильно не понравилось|Не понравилось/.test(value||'');
+    if(!positive&&!negative)return null;
+    const map={
+      'Идея':[ 'Необычная идея','Идея не новая'],'Сюжет':['Сильная история','Нелогичный сюжет'],'Новизна':['Необычная идея','Идея не новая'],
+      'Динамика':['Динамика','Затянуто'],'Атмосфера':['Атмосфера',null],'Персонажи':['Персонажи','Раздражающие герои'],
+      'Эмоциональный эффект':['Эмоции','Не вызвало эмоций'],'Стиль и язык':['Легко читается','Тяжёлый язык'],'Финал':['Сильный финал','Слабый финал']
+    };
+    const pair=map[name];return pair?(positive?pair[0]:pair[1]):null;
+  }
+
+  function detectBookTraits(book){
+    const text=normalize(`${book.title||''} ${book.category||''} ${book.note||''} ${book.forecastReason||''}`);
+    if(!text)return[];
+    const out=[];
+    FORECAST_TRAITS.forEach(t=>{if(t.keywords.some(k=>text.includes(normalize(k))))out.push({...t,source:'auto'})});
+    // Жанровые эвристики — слабые, но помогают при короткой карточке.
+    if(/триллер|детектив|криминал|саспенс/.test(text)){pushTrait(out,'Интрига','auto');}
+    if(/фантаст|антиутоп|технолог|научн фантаст|социальн фантаст/.test(text)){pushTrait(out,'Необычная идея','auto');}
+    if(/хоррор|ужас|готик|мистик/.test(text)){pushTrait(out,'Атмосфера','auto');}
+    if(/психолог|семейн драм|отношен/.test(text)){pushTrait(out,'Персонажи','auto');}
+    return uniqueTraits(out);
+  }
+  function getBookTraits(book){
+    if(Array.isArray(book.forecastTraits)&&book.forecastTraits.length){return book.forecastTraits.map(label=>{const t=FORECAST_TRAITS.find(x=>x.label===label)||{label,kind:'positive'};return{...t,source:'manual'}})}
+    return detectBookTraits(book);
+  }
+  function pushTrait(arr,label,source){const t=FORECAST_TRAITS.find(x=>x.label===label);if(t&&!arr.some(x=>x.label===label))arr.push({...t,source})}
+  function uniqueTraits(arr){const m=new Map();arr.forEach(x=>m.set(x.label,x));return[...m.values()]}
+
+  function findSimilarReadBooks(book,read,traits){
+    const targetLabels=new Set(traits.map(x=>x.label));
+    const targetCat=tokenize(book.category);
+    return read.map(b=>{
+      const labels=new Set([
+        ...(b.impressions?.positive||[]),...(b.impressions?.negative||[]),
+        ...Object.entries(b.impressions?.characteristics||{}).map(([n,v])=>characteristicToTrait(n,v)).filter(Boolean)
+      ]);
+      let traitMatches=0;targetLabels.forEach(x=>{if(labels.has(x))traitMatches++});
+      const cat=overlap(targetCat,tokenize(b.category));
+      const sameAuthor=normalize(book.author)===normalize(b.author)&&normalize(book.author)?1:0;
+      const score=sameAuthor*2.2+cat*2+traitMatches*.85;
+      const reasons=[];if(sameAuthor)reasons.push('тот же автор');if(cat>=.25)reasons.push('похожий жанр/тематика');if(traitMatches)reasons.push(`${traitMatches} совпадающ. ${traitMatches===1?'признак':'признака'}`);
+      return{book:b,score,reason:reasons.join(', '),traitMatches,cat,sameAuthor};
+    }).filter(x=>x.score>.25).sort((a,b)=>b.score-a.score||b.book.myRating-a.book.myRating).slice(0,5).map(x=>({title:x.book.title,author:x.book.author,rating:x.book.myRating,reason:`Похожа по: ${x.reason}. Твоя оценка — ${formatScore(x.book.myRating)}.`}));
+  }
+  function hookText(label,stat,effect){
+    const strength=evidenceLabel(stat.count);
+    const templates={
+      'Необычная идея':`Необычная центральная идея — один из твоих заметных плюсов: книги, где ты отмечала это достоинство, получали в среднем ${formatScore(stat.avg)}. Здесь этот признак тоже есть, поэтому именно концепция может стать главным крючком.`,
+      'Интрига':`Интрига хорошо совпадает с твоим профилем: в ${stat.count} ${bookWord(stat.count)} с таким плюсом твоя средняя оценка ${formatScore(stat.avg)}. Если книга действительно удерживает вопрос «что будет дальше», это ощутимый плюс.`,
+      'Динамика':`Темп для тебя важен: книги, где динамика была плюсом, в среднем получили ${formatScore(stat.avg)}. У этой книги есть сигнал быстрого/напряжённого развития, поэтому она меньше рискует показаться вялой.`,
+      'Неожиданные повороты':`Тебе заметно заходят неожиданные, но работающие повороты: по ${stat.count} ${bookWord(stat.count)} с такой отметкой средняя оценка ${formatScore(stat.avg)}. У этой книги именно этот элемент может поддерживать интерес.`,
+      'Атмосфера':`Атмосфера для тебя не просто фон: когда ты отмечала её как плюс, такие книги получали в среднем ${formatScore(stat.avg)}. Здесь выраженная атмосфера может заметно усилить впечатление.`,
+      'Персонажи':`Хорошо работающие персонажи у тебя связаны с более высокой оценкой — в среднем ${formatScore(stat.avg)} по ${stat.count} ${bookWord(stat.count)}. Если герои окажутся убедительными, это один из вероятных источников удовольствия.`,
+      'Эмоции':`Эмоциональный отклик для тебя действительно имеет вес: книги с этой положительной отметкой в среднем получали ${formatScore(stat.avg)}. Здесь есть шанс, что книга зацепит не только сюжетом, но и переживаниями.`,
+      'Сильный финал':`Финал способен заметно поднять твою итоговую оценку: книги, где ты отмечала сильный финал, в среднем получили ${formatScore(stat.avg)}. Если заявленный финальный акцент сработает, это будет существенным плюсом.`
+    };
+    return templates[label]||`«${label}» хорошо совпадает с твоими предыдущими впечатлениями: ${stat.count} ${bookWord(stat.count)}, средняя оценка ${formatScore(stat.avg)} (${strength} сигнал).`;
+  }
+  function riskText(label,stat,effect){
+    const templates={
+      'Затянуто':`Затянутость — один из понятных рисков именно для тебя: книги с этой отметкой получали в среднем ${formatScore(stat.avg)}. Если середина действительно проседает по темпу, это может заметно снизить итоговую оценку.`,
+      'Предсказуемо':`Предсказуемость у тебя связана со снижением оценки: по ${stat.count} ${bookWord(stat.count)} с такой претензией средняя оценка ${formatScore(stat.avg)}. Для книги, построенной на интриге, это особенно чувствительный риск.`,
+      'Идея не новая':`Вторичность идеи для тебя важна: когда книга кажется знакомой или не даёт ощущения новизны, средняя оценка по таким случаям — ${formatScore(stat.avg)}. Поэтому даже хороший автор здесь не компенсирует ощущение «я это уже читала».`,
+      'Слабый финал':`Слабый или смазанный финал заметно портит тебе впечатление: такие книги в среднем получили ${formatScore(stat.avg)}. Если книга долго строит интригу, финал будет особенно важен.`,
+      'Тяжёлый язык':`Сложная или тяжёлая подача у тебя чаще снижает оценку: в ${stat.count} ${bookWord(stat.count)} с такой отметкой средняя оценка ${formatScore(stat.avg)}.`,
+      'Много воды':`«Много воды» — устойчивый для тебя минус: книги с этой претензией в среднем получили ${formatScore(stat.avg)}. Если автор долго объясняет очевидное или повторяет тезисы, интерес может быстро упасть.`,
+      'Не вызвало эмоций':`Отсутствие эмоционального отклика для тебя не нейтрально: такие книги в среднем получают ${formatScore(stat.avg)}. Даже качественный сюжет может показаться просто «нормальным», если не зацепит.`
+    };
+    return templates[label]||`Есть риск «${label.toLowerCase()}»: в твоей истории ${stat.count} ${bookWord(stat.count)} с этой претензией получили в среднем ${formatScore(stat.avg)}.`;
+  }
+  function evidenceLabel(n){return n>=8?'устойчивый':n>=5?'достаточно надёжный':n>=3?'предварительный':'слабый'}
+  function bookWord(n){const d=n%10,d2=n%100;return(d===1&&d2!==11)?'книга':(d>=2&&d<=4&&(d2<12||d2>14))?'книги':'книг'}
+  function signed(v){return `${v>=0?'+':''}${Number(v).toFixed(2).replace('.',',')}`}
+  function joinHuman(a){if(a.length<=1)return a[0]||'';if(a.length===2)return `${a[0]} и ${a[1]}`;return `${a.slice(0,-1).join(', ')} и ${a.at(-1)}`}
+
   function recalculateAll(recordChanges){
     state.books.filter(b=>b.status==='want').forEach(b=>{
       const old=b.forecast?.score; const next=calculateForecast(b); b.forecast=next;
@@ -561,6 +817,7 @@
     });
   }
 
+  function optionalRatingOptions(selected){const a=[`<option value="" ${selected==null||selected===''?'selected':''}>Не указана</option>`];for(let x=1;x<=5;x+=.5)a.push(`<option value="${x}" ${Number(selected)===x?'selected':''}>${formatScore(x)}</option>`);return a.join('')}
   function ratingOptions(selected){const a=[];for(let x=1;x<=5;x+=.5)a.push(`<option value="${x}" ${Number(selected)===x?'selected':''}>${formatScore(x)}</option>`);return a.join('')}
   function findRatingSource(b){return [b.livelibRating,b.yandexRating].filter(Number.isFinite)}
   function confidenceRank(c){return c==='Высокая'?3:c==='Средняя'?2:1}

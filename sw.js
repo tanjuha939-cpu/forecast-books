@@ -1,4 +1,4 @@
-const CACHE = 'book-predictor-v1-3';
+const CACHE = 'book-predictor-v1-5';
 const CORE = [
   './', './index.html', './styles.css', './starter-data.js', './app.js',
   './manifest.webmanifest', './assets/icon-192.png', './assets/icon-512.png'
